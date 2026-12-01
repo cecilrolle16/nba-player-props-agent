@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "source": "Reviewed API-Sports player ids mapped to canonical nba_api player and team ids. Empty until a live injury slate is reviewed. Tests use synthetic fixtures instead of this file.",
+  "players": []
+}

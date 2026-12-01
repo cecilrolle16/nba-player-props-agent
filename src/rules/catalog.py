@@ -11,6 +11,9 @@ from pydantic import Field, ValidationError, model_validator
 from contracts.common import AnalysisState, Market, StrictModel
 from contracts.configuration import (
     ConfigStatus,
+    load_api_sports_players,
+    load_api_sports_settings,
+    load_api_sports_teams,
     load_baseline_projection,
     load_bedrock,
     load_env_example,
@@ -224,6 +227,18 @@ def load_foundation(root: Path) -> FoundationReport:
         if not player_map_path.is_absolute():
             player_map_path = root / player_map_path
         player_map_status, _player_map = load_player_name_map(player_map_path)
+    api_sports_status, api_sports = load_api_sports_settings(root / "config" / "api-sports.example.yaml")
+    api_sports_team_status = ConfigStatus(state=AnalysisState.UNAVAILABLE, reason="invalid_configuration")
+    api_sports_player_status = ConfigStatus(state=AnalysisState.UNAVAILABLE, reason="invalid_configuration")
+    if api_sports is not None:
+        api_sports_team_path = Path(api_sports.team_map)
+        if not api_sports_team_path.is_absolute():
+            api_sports_team_path = root / api_sports_team_path
+        api_sports_team_status, _api_sports_teams = load_api_sports_teams(api_sports_team_path)
+        api_sports_player_path = Path(api_sports.player_map)
+        if not api_sports_player_path.is_absolute():
+            api_sports_player_path = root / api_sports_player_path
+        api_sports_player_status, _api_sports_players = load_api_sports_players(api_sports_player_path)
     for status in (
         provider_status,
         schedule_status,
@@ -240,6 +255,9 @@ def load_foundation(root: Path) -> FoundationReport:
         odds_status,
         odds_team_status,
         player_map_status,
+        api_sports_status,
+        api_sports_team_status,
+        api_sports_player_status,
     ):
         if status.state is not AnalysisState.AVAILABLE and status.reason is not None:
             reasons.append(status.reason)

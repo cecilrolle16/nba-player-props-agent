@@ -72,7 +72,7 @@ Every accepted fact carries a canonical id, at least one source id, and a timezo
 
 The only capability names are `schedules`, `rosters`, `player_logs`, `team_context`, `injuries`, `markets`, and `projections`. Anything else is `unknown_provider_capability`. A known capability the provider did not declare is `unsupported_capability`. A market outside that provider's list is `unsupported_market`.
 
-Example providers in `config/providers.example.yaml` are `enabled: false`. An enabled provider is accepted only for an implemented capability set. Today those sets are nba-api player logs, nba-api logs plus schedules, nba-api rosters, nba-api logs plus schedules plus rosters, and Odds API markets.
+Example providers in `config/providers.example.yaml` are `enabled: false`. An enabled provider is accepted only for an implemented capability set. Today those sets are nba-api player logs, nba-api logs plus schedules, nba-api rosters, nba-api logs plus schedules plus rosters, Odds API markets, and API-Sports injuries and/or team context.
 
 `NbaApiPlayerLogAdapter` reads `PlayerGameLog` for one player and one season type. Unmapped ids, DNP rows, missing counting stats, same-day or later games, and duplicate games are quarantined. `fetch("player_logs")` without a player, season, and cutoff does not call the network.
 
@@ -82,11 +82,15 @@ Example providers in `config/providers.example.yaml` are `enabled: false`. An en
 
 `OddsApiMarketAdapter` reads The Odds API v4 events list and then one event-odds request for `player_points`, `player_assists`, and `player_rebounds`. The documented events cost is 0. The documented event-odds maximum is unique requested markets times region units. The shipped cap is 3 credits. Authentication and rate-limit failures are not retried. Keys are redacted from errors and cache files. Over and under are stored only when they share the player, event, stat, line, sportsbook, and source update time. A missing market stays missing. A missing side stays missing.
 
+`ApiSportsInjuryAdapter` reads API-Sports NBA `/injuries` for one team. Auth is the `x-apisports-key` header from `API_SPORTS_KEY`. Player and team ids come from explicit maps. The feed is current-only, so `available_at` is the retrieval time. Unknown statuses and unmapped players are quarantined.
+
+`ApiSportsTeamContextAdapter` reads API-Sports NBA `/teams/statistics` for one team and season year, then binds the result to an explicit game, opponent, and home/away flag. Pace and defensive rating stay null because that endpoint does not publish those metrics. `available_at` is the retrieval time.
+
 An odds event matches exactly one schedule game with the same home team, away team, and season, and a UTC tip within 900 seconds. Both tip times and `tip_delta_seconds` are kept. Method is `home_away_season_within_tip_tolerance`. Pregame eligibility stops at the earlier tip. The 900-second window and the 900-second quote-age limit are unvalidated operational defaults.
 
 Player names on odds resolve only through `config/odds-player-map.json`. Matching is exact after case and whitespace normalization, or an explicit reviewed alias. Fuzzy matching is not used. Evidence retrieved after the odds response does not rewrite odds clocks and does not bypass the earlier-tip gate.
 
-Team context and injury reports have contracts and no adapters. Stored projections have a contract and no calculator.
+Team context and injury reports have contracts and API-Sports adapters. Stored projections have a contract and no calculator.
 
 ### Rules
 
@@ -151,8 +155,8 @@ The baseline stat record names a player, game, and market. It has no line and no
 | `live_recommendation` | Fixed false |
 | Settlement win, loss, push, and void | Contract only. Push and void are different outcomes. `unit_profit` is fixed null and `graded` is false. Temporary restriction on profit. Grading is unimplemented |
 | Stage protocols on `PipelineStages` | Extension points. Features, the baseline mean, side probabilities, a residual price, and the research policy calculate. The legacy decision does not become a recommendation |
-| Provider adapters for logs, schedule, roster, and one-event odds | Complete and unchanged by this skeleton |
-| Injury adapter, team-context adapter, AWS jobs | Unimplemented. The integer histogram is an uncalibrated experiment, not a general outcome model |
+| Provider adapters for logs, schedule, roster, one-event odds, injuries, and team context | Complete for the offline path. API-Sports player map ships empty |
+| AWS jobs | Unimplemented. The integer histogram is an uncalibrated experiment, not a general outcome model |
 | Bedrock explanation | Optional and disabled in the shipped config. It explains a finished report or falls back. It does not calculate |
 
 ## Configuration

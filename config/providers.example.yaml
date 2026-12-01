@@ -36,3 +36,7 @@ providers:
     enabled: false
     capabilities: [markets]
     supported_markets: [points, assists, rebounds]
+  - provider_id: api-sports
+    enabled: false
+    capabilities: [injuries, team_context]
+    supported_markets: []

@@ -1,0 +1,29 @@
+{
+  "get": "injuries",
+  "parameters": {"team": "10"},
+  "errors": [],
+  "results": 3,
+  "response": [
+    {
+      "player": {"id": 900001, "name": "Synthetic Guard A"},
+      "team": {"id": 10, "name": "Houston Rockets", "code": "HOU"},
+      "date": "2026-11-01T12:00:00.000Z",
+      "type": "Out",
+      "reason": "Knee"
+    },
+    {
+      "player": {"id": 900002, "name": "Synthetic Forward B"},
+      "team": {"id": 10, "name": "Houston Rockets", "code": "HOU"},
+      "date": "2026-11-01T11:30:00.000Z",
+      "type": "Questionable",
+      "reason": "Ankle"
+    },
+    {
+      "player": {"id": 900099, "name": "Unmapped Wing"},
+      "team": {"id": 10, "name": "Houston Rockets", "code": "HOU"},
+      "date": "2026-11-01T10:00:00.000Z",
+      "type": "Doubtful",
+      "reason": "Hamstring"
+    }
+  ]
+}

@@ -22,6 +22,7 @@ What exists now:
 - A roster adapter for one team and one season. Player and team ids come from the source row, and `available_at` is the retrieval time
 - Separate log and schedule retrieval times and snapshot ids. A joined record is not marked available before both sources were retrieved
 - An Odds API adapter for one event's `player_points`, `player_assists`, and `player_rebounds` markets. Source update time and retrieval time stay separate. The 900-second quote age is an unvalidated default
+- An API-Sports NBA adapter for current injuries and season team context. Player and team ids come from explicit maps. Pace and defensive rating stay null because `teams/statistics` does not publish them
 - Validated example configuration in `config/` and `.env.example`
 - A versioned rules catalog and a deterministic audit
 
@@ -90,7 +91,7 @@ python -m pip install -e ".[dev]"
 cp .env.example .env
 ```
 
-Leave `ODDS_API_KEY`, `THE_ODDS_API_KEY`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY` empty in `.env.example`. The odds adapter uses `THE_ODDS_API_KEY` only when a caller supplies it. Do not commit `.env`.
+Leave `ODDS_API_KEY`, `THE_ODDS_API_KEY`, `API_SPORTS_KEY`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY` empty in `.env.example`. The odds adapter uses `THE_ODDS_API_KEY` only when a caller supplies it. The API-Sports adapters use `API_SPORTS_KEY` the same way. Do not commit `.env`.
 
 ## Tests
 
