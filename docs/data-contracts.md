@@ -79,13 +79,13 @@ The canonical log has no opponent, home flag, season, or snapshot id. Those stay
 
 ### TeamContext — `contracts/team_context.py`
 
-Contract only. No adapter.
+Implemented. Adapter: `ApiSportsTeamContextAdapter`.
 
-`canonical_team_id`, `canonical_game_id`, `opponent_team_id`, `is_home`, optional `pace`, optional `defensive_rating`, optional `snapshot_id`, `available_at`, `source_ids`. The opponent must be a different team. A null pace or rating is `unavailable` from `metric_state`. It is not zero.
+`canonical_team_id`, `canonical_game_id`, `opponent_team_id`, `is_home`, optional `pace`, optional `defensive_rating`, optional `snapshot_id`, `available_at`, `source_ids`. The opponent must be a different team. A null pace or rating is `unavailable` from `metric_state`. It is not zero. API-Sports `teams/statistics` currently leaves pace and defensive rating null.
 
 ### InjuryReport — `contracts/injury.py`
 
-Contract only. No adapter.
+Implemented. Adapter: `ApiSportsInjuryAdapter`.
 
 `canonical_player_id`, `canonical_team_id`, `status` (`out`, `doubtful`, `questionable`, `probable`, `available`), `detail`, `reported_at`, `available_at`, `source_ids`. No snapshot id. No body part, return date, or minutes limit. Those facts, when supplied to the rules, use the evidence records below.
 

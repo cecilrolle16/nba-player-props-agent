@@ -1,0 +1,22 @@
+{
+  "get": "teams/statistics",
+  "parameters": {"id": "10", "season": "2026"},
+  "errors": [],
+  "results": 1,
+  "response": [
+    {
+      "games": 10,
+      "points": 1150,
+      "assists": 250,
+      "steals": 80,
+      "blocks": 45,
+      "turnovers": 140,
+      "fouls": 190,
+      "plusMinus": 55,
+      "rebounds": {"total": 440, "offensive": 100, "defensive": 340},
+      "fieldGoals": {"attempted": 900, "made": 420, "percentage": "46.7"},
+      "threepointGoals": {"attempted": 380, "made": 140, "percentage": "36.8"},
+      "freethrowsGoals": {"attempted": 220, "made": 170, "percentage": "77.3"}
+    }
+  ]
+}

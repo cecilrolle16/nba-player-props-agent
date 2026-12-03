@@ -12,10 +12,11 @@ The project is in development. This note records what is complete, what is still
 - Example configuration, the current 30-team abbreviation map, and the current 30-team odds name map. `.env.example` keeps `THE_ODDS_API_KEY` and the other secret fields blank.
 - Roster adapter for one team and one season through `commonteamroster`. Player and team ids come from the source row. `available_at` is the retrieval time. The cached Houston and Oklahoma City rosters, retrieved `2026-11-01T00:39:38.453334Z`, normalize to 34 accepted rows and 0 quarantined. That retrieval remains after the Thunder at Rockets odds response, so those quotes stay non-actionable. The explicit odds name map is unchanged.
 - Explicit Odds API player map for the Thunder at Rockets slate. Each row keeps the provider spelling, the roster spelling, any reviewed alias, the canonical player and team ids, the season, and the roster retrieval time. Matching is exact after case and whitespace normalization, or an explicit alias. A name with no mapping, two players, a team outside the event, or evidence later than the odds retrieval is quarantined. Odds `captured_at`, `available_at`, and snapshot ids are not rewritten. Later identity evidence does not bypass the earlier-tip gate.
+- API-Sports NBA adapters for current injuries and season team context. Auth is `API_SPORTS_KEY` via the `x-apisports-key` header. Team ids use `config/api-sports-teams.json`. Injury player ids use `config/api-sports-players.json`, which ships empty until a live slate is reviewed. Pace and defensive rating stay null on the team-context path because `/teams/statistics` does not publish them. Both adapters are point-in-time limited.
 
 ## Test results
 
-`python -m pytest` — 162 passed in 6.88s (Python 3.12.10). No warnings. The Bedrock tests mock the client. Pytest pins `NBA_BEDROCK_FILE` to the shipped example, so this run did not call the network.
+`python -m pytest` — 170 passed (Python 3.12). No warnings. The Bedrock tests mock the client. The API-Sports tests use synthetic fixtures and injected transports. Pytest pins `NBA_BEDROCK_FILE` to the shipped example, so this run did not call the network.
 
 Automated tests use synthetic fixtures and do not call the network. No API key is required. The matching tests cover 600-second and 660-second gaps, the 901-second boundary, two candidates, reversed home and away, a different season, and post-tip rejection at the earlier tip.
 
@@ -57,7 +58,7 @@ The 326 paired quotes resolved to a reviewed player and team, then stayed quaran
 - The 900-second tip window. It covered this 11-game list, where the odds commence time was 600 or 660 seconds after the schedule tip. It is not proof that every later slate uses the same offset.
 - Historical availability. Current player-log and schedule extracts have no as-of parameter.
 - Team coverage. Abbreviation and odds name maps are the current 30 teams only. Neutral-site games stay quarantined. The accepted schedule directory is not complete league coverage.
-- Injury reports, live recommendations, and AWS deployment. Historical box scores, a baseline mean, an experimental integer histogram, over/under probabilities, implied probability, no-vig, probability edge, EV, and a research-only decision are calculated. The shipped decision thresholds are unset. Stakes and live recommendations are not. The roster adapter reads one team at a time. It does not replace the reviewed odds name map, and it does not make the cached Thunder at Rockets quotes actionable.
+- Live recommendations and AWS deployment. Injury and team-context adapters exist through API-Sports, but the shipped player map is empty and no live injury slate has been reviewed. Historical box scores, a baseline mean, an experimental integer histogram, over/under probabilities, implied probability, no-vig, probability edge, EV, and a research-only decision are calculated. The shipped decision thresholds are unset. Stakes and live recommendations are not. The roster adapter reads one team at a time. It does not replace the reviewed odds name map, and it does not make the cached Thunder at Rockets quotes actionable.
 - Calibrated confidence and angle coefficients. Flagged defender-return research stays off.
 - `available` means the input gates passed. It is not a bet recommendation.
 
@@ -113,4 +114,4 @@ No model accuracy, profitability, or deployment is claimed.
 
 ## Next step
 
-Stop before scheduling, deployment, or live recommendations. The offline demo remains the numerical checkpoint. This machine explains finished reports through the gitignored local Bedrock file. The shipped example stays disabled. Synthetic performance is not predictive evidence. Real-data evaluation, minutes uncertainty, injury and team context, settlement grading, bankroll sizing, and AWS job orchestration remain open. Leave the cached Thunder at Rockets quotes non-actionable.
+Stop before scheduling, deployment, or live recommendations. The offline demo remains the numerical checkpoint. This machine explains finished reports through the gitignored local Bedrock file. The shipped example stays disabled. Synthetic performance is not predictive evidence. API-Sports injury and team-context adapters are offline-ready; fill `config/api-sports-players.json` only after a reviewed live slate. Real-data evaluation, minutes uncertainty, settlement grading, bankroll sizing, and AWS job orchestration remain open. Leave the cached Thunder at Rockets quotes non-actionable.

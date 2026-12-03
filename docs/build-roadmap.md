@@ -58,11 +58,11 @@ Acceptance: synthetic over/under pairs match the formula by hand. A missing side
 
 ## Phase 6 — Injury and team-context adapters
 
-**Status:** planned. Contracts already exist.
+**Status:** API-Sports adapters implemented offline. Contracts already existed.
 
-Add provider adapters only after Phases 1 through 3 have names for their outputs. Injury freshness stays at the unvalidated 180-minute default until an evaluation changes it in the catalog on purpose. Roster supplemental status is still not an injury.
+`ApiSportsInjuryAdapter` and `ApiSportsTeamContextAdapter` normalize synthetic fixtures without network access. Injury freshness stays at the unvalidated 180-minute default until an evaluation changes it in the catalog on purpose. Roster supplemental status is still not an injury. The shipped API-Sports player map stays empty until a reviewed live slate fills it.
 
-Acceptance: offline fixtures cover stale, future-dated, and player-mismatch reports. A live smoke, if one is later approved, is one team or one slate and is cached outside Git.
+Acceptance: offline fixtures cover accepted statuses, unresolved players, missing keys, and null pace/defensive rating. A live smoke, if one is later approved, is one team or one slate and is cached outside Git.
 
 ## Phase 7 — Evaluation report
 

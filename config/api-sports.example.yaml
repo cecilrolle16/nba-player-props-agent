@@ -1,0 +1,12 @@
+version: 1
+provider_id: api-sports
+host: https://v2.nba.api-sports.io
+timeout_seconds: 20
+max_retries: 2
+min_interval_seconds: 1.0
+cache_dir: data/cache/api-sports
+api_key_env: API_SPORTS_KEY
+team_map: config/api-sports-teams.json
+player_map: config/api-sports-players.json
+injuries_endpoint: injuries
+team_context_endpoint: teams/statistics

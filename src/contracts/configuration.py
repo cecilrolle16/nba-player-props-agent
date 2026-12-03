@@ -25,6 +25,7 @@ from contracts.common import (
 SECRET_KEYS = (
     "ODDS_API_KEY",
     "THE_ODDS_API_KEY",
+    "API_SPORTS_KEY",
     "AWS_ACCESS_KEY_ID",
     "AWS_SECRET_ACCESS_KEY",
     "AWS_REGION",
@@ -46,6 +47,9 @@ IMPLEMENTED_PROVIDER_CAPABILITIES = {
     ("nba-api", frozenset({Capability.ROSTERS})),
     ("nba-api", frozenset({Capability.PLAYER_LOGS, Capability.SCHEDULES, Capability.ROSTERS})),
     ("odds-api", frozenset({Capability.MARKETS})),
+    ("api-sports", frozenset({Capability.INJURIES})),
+    ("api-sports", frozenset({Capability.TEAM_CONTEXT})),
+    ("api-sports", frozenset({Capability.INJURIES, Capability.TEAM_CONTEXT})),
 }
 
 
@@ -356,6 +360,74 @@ class PlayerNameMapFile(StrictModel):
         return self
 
 
+class ApiSportsTeamMapping(StrictModel):
+    api_sports_team_id: str = Field(pattern=r"^\d{1,4}$")
+    abbreviation: str = Field(pattern=r"^[A-Z]{2,3}$")
+    nba_team_id: str = Field(pattern=r"^\d{10}$")
+
+
+class ApiSportsTeamMapFile(StrictModel):
+    version: Literal[1]
+    source: str = Field(min_length=1)
+    teams: tuple[ApiSportsTeamMapping, ...]
+
+    @field_validator("teams")
+    @classmethod
+    def unique_teams(cls, value: tuple[ApiSportsTeamMapping, ...]) -> tuple[ApiSportsTeamMapping, ...]:
+        api_ids = [item.api_sports_team_id for item in value]
+        abbreviations = [item.abbreviation for item in value]
+        nba_ids = [item.nba_team_id for item in value]
+        if len(api_ids) != len(set(api_ids)):
+            raise ValueError("duplicate api-sports team id")
+        if len(abbreviations) != len(set(abbreviations)) or len(nba_ids) != len(set(nba_ids)):
+            raise ValueError("duplicate team identity")
+        if len(value) < 1:
+            raise ValueError("team map is empty")
+        return value
+
+
+class ApiSportsPlayerMapping(StrictModel):
+    api_sports_player_id: str = Field(pattern=r"^[1-9]\d{0,9}$")
+    display_name: str = Field(min_length=1)
+    canonical_player_id: PlayerId
+    canonical_team_id: TeamId
+    available_at: UTCDateTime
+    source_ids: Annotated[tuple[SourceId, ...], AfterValidator(require_sources)]
+
+
+class ApiSportsPlayerMapFile(StrictModel):
+    version: Literal[1]
+    source: str = Field(min_length=1)
+    players: tuple[ApiSportsPlayerMapping, ...] = ()
+
+    @model_validator(mode="after")
+    def unique_players(self) -> "ApiSportsPlayerMapFile":
+        ids = [item.api_sports_player_id for item in self.players]
+        if len(ids) != len(set(ids)):
+            raise ValueError("duplicate api-sports player id")
+        canonical = [item.canonical_player_id for item in self.players]
+        if len(canonical) != len(set(canonical)):
+            raise ValueError("duplicate canonical player id")
+        return self
+
+
+class ApiSportsSettings(StrictModel):
+    """Operational limits for API-Sports NBA injuries and team context. Does not enable a fetch."""
+
+    version: Literal[1]
+    provider_id: Literal["api-sports"]
+    host: Literal["https://v2.nba.api-sports.io"]
+    timeout_seconds: float = Field(gt=0, le=30)
+    max_retries: int = Field(ge=0, le=2)
+    min_interval_seconds: float = Field(ge=0.6, le=30)
+    cache_dir: str = Field(min_length=1)
+    api_key_env: Literal["API_SPORTS_KEY"]
+    team_map: str = Field(min_length=1)
+    player_map: str = Field(min_length=1)
+    injuries_endpoint: Literal["injuries"]
+    team_context_endpoint: Literal["teams/statistics"]
+
+
 class OddsApiSettings(StrictModel):
     """Operational limits for one event-odds request. This file does not enable a fetch.
 
@@ -417,6 +489,54 @@ def load_odds_api_settings(path: Path) -> tuple[ConfigStatus, OddsApiSettings | 
     except OSError as exc:
         return ConfigStatus(state=AnalysisState.UNAVAILABLE, reason="invalid_configuration", detail=str(exc)), None
     return validate_odds_api_settings(payload)
+
+
+def validate_api_sports_settings(payload: object) -> tuple[ConfigStatus, ApiSportsSettings | None]:
+    try:
+        parsed = ApiSportsSettings.model_validate(payload)
+    except ValidationError as exc:
+        return ConfigStatus(state=AnalysisState.UNAVAILABLE, reason="invalid_configuration", detail=str(exc)), None
+    return ConfigStatus(state=AnalysisState.AVAILABLE, reason=None), parsed
+
+
+def load_api_sports_settings(path: Path) -> tuple[ConfigStatus, ApiSportsSettings | None]:
+    try:
+        payload = load_yaml(path)
+    except OSError as exc:
+        return ConfigStatus(state=AnalysisState.UNAVAILABLE, reason="invalid_configuration", detail=str(exc)), None
+    return validate_api_sports_settings(payload)
+
+
+def validate_api_sports_teams(payload: object) -> tuple[ConfigStatus, ApiSportsTeamMapFile | None]:
+    try:
+        parsed = ApiSportsTeamMapFile.model_validate(payload)
+    except ValidationError as exc:
+        return ConfigStatus(state=AnalysisState.UNAVAILABLE, reason="invalid_configuration", detail=str(exc)), None
+    return ConfigStatus(state=AnalysisState.AVAILABLE, reason=None), parsed
+
+
+def load_api_sports_teams(path: Path) -> tuple[ConfigStatus, ApiSportsTeamMapFile | None]:
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return ConfigStatus(state=AnalysisState.UNAVAILABLE, reason="invalid_configuration", detail=str(exc)), None
+    return validate_api_sports_teams(payload)
+
+
+def validate_api_sports_players(payload: object) -> tuple[ConfigStatus, ApiSportsPlayerMapFile | None]:
+    try:
+        parsed = ApiSportsPlayerMapFile.model_validate(payload)
+    except ValidationError as exc:
+        return ConfigStatus(state=AnalysisState.UNAVAILABLE, reason="invalid_configuration", detail=str(exc)), None
+    return ConfigStatus(state=AnalysisState.AVAILABLE, reason=None), parsed
+
+
+def load_api_sports_players(path: Path) -> tuple[ConfigStatus, ApiSportsPlayerMapFile | None]:
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return ConfigStatus(state=AnalysisState.UNAVAILABLE, reason="invalid_configuration", detail=str(exc)), None
+    return validate_api_sports_players(payload)
 
 
 def validate_odds_api_teams(payload: object) -> tuple[ConfigStatus, OddsApiTeamNameFile | None]:
