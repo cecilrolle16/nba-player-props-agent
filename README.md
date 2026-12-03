@@ -48,6 +48,14 @@ From the repository root, with no API key and no `.env` read:
 python demo.py
 ```
 
+## Live research smoke (HOU/OKC)
+
+Research-only smoke for a mapped Houston player. Temporary thresholds live in `config/research-decision.smoke.yaml`. Does not place a bet. See [docs/live-research-runner.md](docs/live-research-runner.md).
+
+```bash
+python live_research.py
+```
+
 The command prints a readable summary and then structured JSON after `--- demo-json ---`. It runs three synthetic scenarios through the implemented stages:
 
 1. `research_candidate`, using labeled synthetic-test minima. This is not a live bet.
