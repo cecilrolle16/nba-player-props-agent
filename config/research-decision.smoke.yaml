@@ -1,0 +1,11 @@
+# Temporary smoke thresholds for the live research runner.
+# These are NOT validated operational cutoffs and NOT a claim of profit.
+# configuration_label stays synthetic_test until a measured threshold replaces them.
+version: 1
+minimum_ev: 0.01
+minimum_probability_edge: 0.01
+edge_benchmark: raw_implied
+configuration_label: synthetic_test
+thresholds_validated: false
+recommendations_enabled: false
+hypothesis_adjustments_enabled: false
